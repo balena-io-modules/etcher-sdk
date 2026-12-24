@@ -46,10 +46,15 @@ import { SparseFilterStream } from '../sparse-stream/sparse-filter-stream';
 import { StreamLimiter } from '../stream-limiter';
 import { maxBy, fromCallback, streamToBuffer } from '../utils';
 
-function blockmapToBlocks(blockmap: BlockMap): BlocksWithChecksum[] {
+function blockmapToBlocks(
+	blockmap: BlockMap,
+	imageSize: number,
+): BlocksWithChecksum[] {
 	return blockmap.ranges.map((range: Range): BlocksWithChecksum => {
 		const offset = range.start * blockmap.blockSize;
-		const length = (range.end - range.start + 1) * blockmap.blockSize;
+		// The image size may not be a multiple of the block size: don't go past the end of the image
+		const end = Math.min((range.end + 1) * blockmap.blockSize, imageSize);
+		const length = end - offset;
 		const checksum = range.checksum;
 		const checksumType =
 			blockmap.checksumType === 'sha1' || blockmap.checksumType === 'sha256'
@@ -330,7 +335,7 @@ export class RandomAccessZipSource extends SourceSource {
 		const blockMap = await this.getString(posix.join(prefix, 'image.bmap'));
 		if (blockMap !== undefined) {
 			result.blockMap = BlockMap.parse(blockMap);
-			result.blocks = blockmapToBlocks(result.blockMap);
+			result.blocks = blockmapToBlocks(result.blockMap, entry.uncompressedSize);
 			result.blockmappedSize = blocksLength(result.blocks);
 		}
 		let manifest: any;
