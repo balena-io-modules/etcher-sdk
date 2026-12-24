@@ -172,4 +172,20 @@ describe('bmap', function () {
 			expect(destination.data.equals(image)).to.equal(true);
 		});
 	});
+
+	it('should not map data past the end of the image', async () => {
+		const ranges: BlockRange[] = [
+			[0, 1],
+			[4, 6],
+		];
+		const size = 6 * BLOCK_SIZE + 2048;
+		await withBmapSource(createImage(size, ranges), ranges, async (source) => {
+			const { blocks, blockmappedSize } = await source.getMetadata();
+			expect(blocks?.map((b) => b.blocks)).to.deep.equal([
+				[{ offset: 0, length: 2 * BLOCK_SIZE }],
+				[{ offset: 4 * BLOCK_SIZE, length: 2 * BLOCK_SIZE + 2048 }],
+			]);
+			expect(blockmappedSize).to.equal(4 * BLOCK_SIZE + 2048);
+		});
+	});
 });
