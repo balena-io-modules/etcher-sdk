@@ -41,11 +41,7 @@ export class BlockTransformStream extends Transform {
 		numBuffers?: number;
 	}) {
 		super({ objectMode: true, highWaterMark: numBuffers - 1 });
-		this.alignedReadableState = new AlignedReadableState(
-			chunkSize,
-			alignment,
-			numBuffers,
-		);
+		this.alignedReadableState = new AlignedReadableState(chunkSize, alignment);
 	}
 
 	private __flush() {

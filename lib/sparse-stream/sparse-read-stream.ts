@@ -63,7 +63,6 @@ export class SparseReadStream extends Readable implements SparseReadable {
 			this.alignedReadableState = new AlignedReadableState(
 				chunkSize,
 				alignment,
-				numBuffers,
 			);
 		}
 		this.stateIterator = createSparseReaderStateIterator(

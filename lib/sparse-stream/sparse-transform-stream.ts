@@ -49,11 +49,7 @@ export class SparseTransformStream
 	}) {
 		super({ objectMode: true, highWaterMark: numBuffers - 1 });
 		this.blocks = blocks;
-		this.alignedReadableState = new AlignedReadableState(
-			chunkSize,
-			alignment,
-			numBuffers,
-		);
+		this.alignedReadableState = new AlignedReadableState(chunkSize, alignment);
 	}
 
 	private async __transform(chunk: SparseStreamChunk): Promise<void> {

@@ -67,7 +67,6 @@ export class BlockReadStream extends Readable {
 			this.alignedReadableState = new AlignedReadableState(
 				chunkSize,
 				alignment,
-				numBuffers,
 			);
 		}
 	}

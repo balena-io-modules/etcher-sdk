@@ -51,24 +51,19 @@ export function isAlignedLockableBuffer(
 }
 
 export class AlignedReadableState {
-	private buffers: AlignedLockableBuffer[];
-	private currentBufferIndex = 0;
-
 	constructor(
 		private bufferSize: number,
 		private alignment: number,
-		private numBuffers: number,
-	) {
-		this.buffers = new Array(numBuffers);
-	}
+	) {}
 
+	/**
+	 * @summary Returns a new buffer on each call
+	 *
+	 * Buffers must not be recycled: they are only locked while they are being filled or written, not while
+	 * they are queued in the streams. A recycled buffer could be overwritten before it has been written, for
+	 * example between writing chunks when a buffer is split because it contains several blockmap ranges.
+	 */
 	public getCurrentBuffer(): AlignedLockableBuffer {
-		let buffer = this.buffers[this.currentBufferIndex];
-		if (buffer === undefined) {
-			buffer = createBuffer(this.bufferSize, this.alignment);
-			this.buffers[this.currentBufferIndex] = buffer;
-		}
-		this.currentBufferIndex = (this.currentBufferIndex + 1) % this.numBuffers;
-		return buffer;
+		return createBuffer(this.bufferSize, this.alignment);
 	}
 }
